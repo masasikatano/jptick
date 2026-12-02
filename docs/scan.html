@@ -48,7 +48,7 @@
 <body>
   <header>
     <h1>Potent Scan</h1>
-    <p class="lede">終値 ≧ 200円・出来高 &gt; 300,000株・前日比 &gt; +4%・RVol &gt; 2.0（平均出来高なしの銘柄は他3条件で掲載、RVolは「—」）に合致し、当日（基準日が最新）の価格がある銘柄のみ表示します。</p>
+    <p class="lede">終値 ≧ 200円・売買代金 ≧ 1億円・前日比 &gt; +4%・RVol &gt; 2.0（平均出来高なしの銘柄は他3条件で掲載、RVolは「—」）に合致し、当日（基準日が最新）の価格がある銘柄のみ表示します。</p>
     <div class="meta" id="meta">読み込み中…（表示は JST）</div>
     <div class="banner" id="banner" hidden></div>
     <nav><a href="index.html">← 一覧テーブルに戻る</a></nav>
@@ -60,7 +60,8 @@
     let sortKey = "change_pct";
     let sortDir = -1; // 1: 昇順, -1: 降順（初期は前日比%降順）
 
-    // Potent 条件（固定値）: 終値>=200、出来高>300,000、前日比>+4%、RVol>2.0。
+    // Potent 条件（固定値）: 終値>=200、売買代金（終値×出来高）>=1億円、前日比>+4%、RVol>2.0。
+    // 2026-12-02: 出来高>300,000株の条件を売買代金条件へ変更（高値銘柄が株数だけで落ちる問題への対処）。
     // avg_volume_20d なし（RVol 算出不可）の銘柄は他3条件で掲載する。
     // J-Quants フォールバック銘柄（過去の参考値）や前日以前の価格を
     // その日のスキャン結果として出さないため、price.as_of が reference_date と
@@ -70,7 +71,7 @@
       if (!p) return false;
       if (p.as_of !== DATA.reference_date) return false;
       if (!(p.close != null && p.close >= 200)) return false;
-      if (!(p.volume != null && p.volume > 300000)) return false;
+      if (!(p.close != null && p.volume != null && p.close * p.volume >= 100000000)) return false;
       if (!(p.change_pct != null && p.change_pct > 4)) return false;
       if (p.rvol != null) return p.rvol > 2.0;
       return true;
