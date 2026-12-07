@@ -109,9 +109,8 @@
       const d = new Date(iso);
       if (isNaN(d)) return "—";
       const p = n => String(n).padStart(2, "0");
-      const ampm = d.getHours() < 12 ? "午前" : "午後";
-      const h12 = d.getHours() % 12 === 0 ? 12 : d.getHours() % 12;
-      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${ampm}${h12}時${p(d.getMinutes())}分`;
+      const wd = ["日", "月", "火", "水", "木", "金", "土"][d.getDay()];
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日(${wd}) ${p(d.getHours())}:${p(d.getMinutes())}`;
     }
 
     // 次回更新: 平日（月〜金）17:00 JST の cron。祝日は考慮しない簡易表示。
@@ -126,7 +125,7 @@
       }
       d.setHours(17, 0, 0, 0);
       const wd = ["日", "月", "火", "水", "木", "金", "土"][d.getDay()];
-      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${wd}）午後5時00分`;
+      return `${d.getMonth() + 1}月${d.getDate()}日(${wd}) 17:00頃`;
     }
 
     function row(item) {
@@ -186,7 +185,7 @@
       }
       DATA = await res.json();
       document.getElementById("meta").textContent =
-        `最終更新: ${fmtJst(DATA.generated_at)}　次回更新: ${nextUpdate()}（平日17時JST・祝日除く）　銘柄数: ${DATA.count ?? "—"}　該当: ${(DATA.items || []).filter(isPotent).length} 銘柄`;
+        `最終更新: ${fmtJst(DATA.generated_at)} 次回更新: ${nextUpdate()}　銘柄数: ${DATA.count ?? "—"}　該当: ${(DATA.items || []).filter(isPotent).length} 銘柄`;
       const banner = document.getElementById("banner");
       if (DATA.reference_note) {
         banner.hidden = false;
